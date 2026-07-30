@@ -1,0 +1,378 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/prisma-schema
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum RoleStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum BrandStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AttributeType {
+  DROPDOWN
+  RADIO
+  CHECKBOX
+  COLOR_SWATCH
+  IMAGE_SWATCH
+}
+
+enum ProductType {
+  SIMPLE
+  VARIABLE
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum StockStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+model PermissionGroup {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @unique
+  description String?
+  permissions Permission[]
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("permission_groups")
+}
+
+model Permission {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @unique
+  description     String?
+  groupId         String           @map("group_id") @db.Uuid
+  group           PermissionGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@index([groupId])
+  @@map("permissions")
+}
+
+model Role {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @unique
+  description     String?
+  status          RoleStatus       @default(ACTIVE)
+  users           User[]
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  phone         String?
+  gender        Gender?
+  avatarUrl     String?        @map("avatar_url")
+  roleId        String         @map("role_id") @db.Uuid
+  role          Role           @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  isActive      Boolean        @default(true) @map("is_active")
+  lastLoginAt   DateTime?      @map("last_login_at")
+  refreshTokens RefreshToken[]
+  mediaUploads  Media[]
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  @@index([roleId])
+  @@index([isActive])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Media {
+  id                 String                @id @default(uuid()) @db.Uuid
+  fileName           String                @unique @map("file_name")
+  originalName       String                @map("original_name")
+  storedPath         String                @unique @map("stored_path")
+  publicUrl          String                @unique @map("public_url")
+  mimeType           String                @map("mime_type")
+  type               MediaType
+  size               Int
+  width              Int?
+  height             Int?
+  thumbnailPath      String?               @map("thumbnail_path")
+  thumbnailUrl       String?               @map("thumbnail_url")
+  altText            String?               @map("alt_text")
+  title              String?
+  uploadedById       String?               @map("uploaded_by_id") @db.Uuid
+  uploadedBy         User?                 @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  categories         Category[]            @relation("CategoryImage")
+  brands             Brand[]               @relation("BrandLogo")
+  attributeValues    AttributeValue[]      @relation("AttributeValueMedia")
+  productAttachments ProductMedia[]
+  variantAttachments ProductVariantMedia[]
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+
+  @@index([type])
+  @@index([uploadedById])
+  @@index([createdAt])
+  @@map("media")
+}
+
+model Category {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String            @unique
+  description String?
+  imageId     String?           @map("image_id") @db.Uuid
+  image       Media?            @relation("CategoryImage", fields: [imageId], references: [id], onDelete: SetNull)
+  parentId    String?           @map("parent_id") @db.Uuid
+  parent      Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Category[]        @relation("CategoryTree")
+  products    ProductCategory[]
+  isActive    Boolean           @default(true) @map("is_active")
+  sortOrder   Int               @default(0) @map("sort_order")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  @@index([parentId])
+  @@index([imageId])
+  @@index([isActive])
+  @@index([parentId, sortOrder])
+  @@map("categories")
+}
+
+model Brand {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String      @unique
+  slug        String      @unique
+  description String?
+  logoId      String?     @map("logo_id") @db.Uuid
+  logo        Media?      @relation("BrandLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  status      BrandStatus @default(ACTIVE)
+  products    Product[]
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  @@index([logoId])
+  @@index([status])
+  @@map("brands")
+}
+
+model Attribute {
+  id        String           @id @default(uuid()) @db.Uuid
+  name      String           @unique
+  slug      String           @unique
+  type      AttributeType
+  values    AttributeValue[]
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  @@index([type])
+  @@map("attributes")
+}
+
+model AttributeValue {
+  id                      String                         @id @default(uuid()) @db.Uuid
+  attributeId             String                         @map("attribute_id") @db.Uuid
+  attribute               Attribute                      @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  value                   String
+  slug                    String
+  referenceValue          String?                        @map("reference_value")
+  mediaId                 String?                        @map("media_id") @db.Uuid
+  media                   Media?                         @relation("AttributeValueMedia", fields: [mediaId], references: [id], onDelete: Restrict)
+  sortOrder               Int                            @default(0) @map("sort_order")
+  variantValues           ProductVariantAttributeValue[]
+  productMediaAttachments ProductMedia[]
+  createdAt               DateTime                       @default(now()) @map("created_at")
+  updatedAt               DateTime                       @updatedAt @map("updated_at")
+
+  @@unique([attributeId, value])
+  @@unique([attributeId, slug])
+  @@index([attributeId])
+  @@index([mediaId])
+  @@index([attributeId, sortOrder])
+  @@map("attribute_values")
+}
+
+model Product {
+  id                String            @id @default(uuid()) @db.Uuid
+  name              String
+  slug              String            @unique
+  sku               String?           @unique
+  type              ProductType
+  status            ProductStatus     @default(DRAFT)
+  shortDescription  String?           @map("short_description")
+  longDescription   String?           @map("long_description") @db.Text
+  price             Decimal?          @db.Decimal(12, 2)
+  salePrice         Decimal?          @map("sale_price") @db.Decimal(12, 2)
+  stock             Int?
+  minPrice          Decimal?          @map("min_price") @db.Decimal(12, 2)
+  maxPrice          Decimal?          @map("max_price") @db.Decimal(12, 2)
+  totalStock        Int               @default(0) @map("total_stock")
+  stockStatus       StockStatus?      @map("stock_status")
+  lowStockThreshold Int               @default(5) @map("low_stock_threshold")
+  weight            Decimal?          @db.Decimal(10, 3)
+  brandId           String?           @map("brand_id") @db.Uuid
+  brand             Brand?            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  categories        ProductCategory[]
+  media             ProductMedia[]
+  variants          ProductVariant[]
+  isActive          Boolean           @default(true) @map("is_active")
+  isFeatured        Boolean           @default(false) @map("is_featured")
+  sortOrder         Int               @default(0) @map("sort_order")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  @@index([brandId])
+  @@index([type])
+  @@index([status])
+  @@index([minPrice])
+  @@index([totalStock])
+  @@index([isActive])
+  @@index([isFeatured])
+  @@index([sortOrder])
+  @@map("products")
+}
+
+model ProductCategory {
+  productId  String   @map("product_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_categories")
+}
+
+model ProductMedia {
+  id               String          @id @default(uuid()) @db.Uuid
+  productId        String          @map("product_id") @db.Uuid
+  mediaId          String          @map("media_id") @db.Uuid
+  attributeValueId String?         @map("attribute_value_id") @db.Uuid
+  product          Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  media            Media           @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  attributeValue   AttributeValue? @relation(fields: [attributeValueId], references: [id], onDelete: Restrict)
+  isThumbnail      Boolean         @default(false) @map("is_thumbnail")
+  isGallery        Boolean         @default(true) @map("is_gallery")
+  sortOrder        Int             @default(0) @map("sort_order")
+  createdAt        DateTime        @default(now()) @map("created_at")
+
+  @@index([mediaId])
+  @@index([attributeValueId])
+  @@index([productId, sortOrder])
+  @@index([productId, attributeValueId, sortOrder])
+  @@map("product_media")
+}
+
+model ProductVariant {
+  id                String                         @id @default(uuid()) @db.Uuid
+  productId         String                         @map("product_id") @db.Uuid
+  product           Product                        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String                         @unique
+  combinationKey    String                         @map("combination_key")
+  price             Decimal                        @db.Decimal(12, 2)
+  salePrice         Decimal?                       @map("sale_price") @db.Decimal(12, 2)
+  stock             Int
+  stockStatus       StockStatus                    @map("stock_status")
+  lowStockThreshold Int                            @default(5) @map("low_stock_threshold")
+  weight            Decimal?                       @db.Decimal(10, 3)
+  isActive          Boolean                        @default(true) @map("is_active")
+  attributeValues   ProductVariantAttributeValue[]
+  media             ProductVariantMedia[]
+  createdAt         DateTime                       @default(now()) @map("created_at")
+  updatedAt         DateTime                       @updatedAt @map("updated_at")
+
+  @@unique([productId, combinationKey])
+  @@index([productId])
+  @@index([stockStatus])
+  @@index([isActive])
+  @@map("product_variants")
+}
+
+model ProductVariantAttributeValue {
+  variantId        String         @map("variant_id") @db.Uuid
+  attributeValueId String         @map("attribute_value_id") @db.Uuid
+  variant          ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeValue   AttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Restrict)
+  createdAt        DateTime       @default(now()) @map("created_at")
+
+  @@id([variantId, attributeValueId])
+  @@index([attributeValueId])
+  @@map("product_variant_attribute_values")
+}
+
+model ProductVariantMedia {
+  id          String         @id @default(uuid()) @db.Uuid
+  variantId   String         @map("variant_id") @db.Uuid
+  mediaId     String         @map("media_id") @db.Uuid
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  media       Media          @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  isThumbnail Boolean        @default(false) @map("is_thumbnail")
+  isGallery   Boolean        @default(true) @map("is_gallery")
+  sortOrder   Int            @default(0) @map("sort_order")
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@unique([variantId, mediaId])
+  @@index([mediaId])
+  @@index([variantId, sortOrder])
+  @@map("product_variant_media")
+}
