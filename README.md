@@ -114,10 +114,6 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 CLOUDINARY_FOLDER=trends-bird-admin/media
 
-SEED_ADMIN_EMAIL=admin@trendsbird.local
-SEED_ADMIN_PASSWORD=Admin@12345
-SEED_CATALOG_EMAIL=catalog@trendsbird.local
-SEED_CATALOG_PASSWORD=Catalog@12345
 ```
 
 Never commit `.env` files.
