@@ -34,7 +34,7 @@ postman/     Postman API collection
 | --- | --- | --- | --- |
 | Catalog Manager | `catalog@trendsbird.local` | `Catalog@12345` | Catalog modules only |
 
-The login page does not prefill or display these credentials.
+Super Admin credentials not given here.
 
 ## Technology Stack
 
