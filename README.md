@@ -1,86 +1,129 @@
 # Trends Bird Admin
 
-A full-stack e-commerce administration dashboard built for the Trends Bird Backend Developer Intern assignment. It contains a NestJS REST API and a React administration interface covering authentication, permissions, roles, users, shared media, nested categories, brands, attributes, products, variants, and inventory.
+<p align="center">
+  Permission-aware e-commerce administration dashboard built with NestJS, PostgreSQL, Prisma, React, and Material UI.
+</p>
 
-## Technology stack
+<p align="center">
+  <a href="https://trends-admin-shams.vercel.app">
+    <img src="https://img.shields.io/badge/Live-Dashboard-16A34A?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Dashboard">
+  </a>
+
+
+## Overview
+
+Trends Bird Admin is a full-stack dashboard for managing an e-commerce catalog. It covers authentication, permissions, roles, users, shared media, nested categories, brands, attributes, simple products, variable products, variants, inventory, and media attachments.
+
+```text
+backend/     NestJS REST API
+frontend/    React administration dashboard
+postman/     Postman API collection
+```
+
+## Live Deployment
+
+| Service | URL |
+| --- | --- |
+| Admin dashboard | https://trends-admin-shams.vercel.app |
+| Backend API | https://trends-bird-api-silk.vercel.app/api |
+| Repository | https://github.com/optimas009/trends-bird |
+
+### Test Accounts
+
+| Account | Email | Password | Access |
+| --- | --- | --- | --- |
+| Super Administrator | `admin@trendsbird.local` | `Admin@12345` | Full access |
+| Catalog Manager | `catalog@trendsbird.local` | `Catalog@12345` | Catalog modules only |
+
+The login page does not prefill or display these credentials.
+
+## Technology Stack
 
 | Area | Technology |
 | --- | --- |
-| Runtime | Node.js 24 LTS |
-| Database | PostgreSQL |
-| Backend | NestJS, TypeScript, Prisma |
-| Authentication | JWT access token, rotating refresh token, bcrypt |
-| Validation | class-validator and class-transformer |
-| Media storage | Cloudinary |
+| Backend | NestJS, TypeScript |
+| Database | PostgreSQL, Neon |
+| ORM | Prisma |
+| Authentication | JWT, rotating refresh cookie, bcrypt, CSRF |
+| Media | Cloudinary |
 | Frontend | React, TypeScript, Vite, Material UI |
 | HTTP client | Axios |
+| Deployment | Vercel |
 | API testing | Postman |
 
-## Repository structure
+## Features
 
-```text
-.
-├── backend/                    NestJS REST API
-├── frontend/                   React administration dashboard
-├── postman/                    Postman API collection
-├── .nvmrc                      Recommended Node.js major version
-└── README.md
-```
+- Global authentication and route-level permission guards
+- Correct `401`, `403`, validation, not-found, and conflict responses
+- Permission-aware navigation and action controls
+- Rotating refresh sessions with real server-side logout
+- Permission, role, and user administration
+- Shared media library with Cloudinary
+- Unlimited nested categories with cycle prevention
+- Brand, attribute, and attribute-value management
+- Simple and variable products
+- Variant combinations with independent SKU, price, stock, and media
+- Product, variant, and attribute-value media attachments
+- Thumbnail selection and gallery ordering
+- Server-side pagination, search, filtering, and sorting
+- Responsive loading, empty, validation, forbidden, and error states
 
-## Prerequisites
+## Local Setup
 
-- Node.js 24 LTS
+### Requirements
+
+- Node.js 24
 - npm
 - PostgreSQL
-- A Cloudinary account for media upload, thumbnail generation, and deletion
+- Cloudinary account
 
-On Windows PowerShell systems that block `npm.ps1` or `npx.ps1`, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx`.
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` when `.ps1` execution is blocked.
 
-## Environment variables
+### 1. Clone
 
-### Backend
+```bash
+git clone https://github.com/optimas009/trends-bird.git
+```
 
-Copy `backend/.env.example` to `backend/.env` and update the values.
+```bash
+cd trends-bird
+```
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `PORT` | API port; defaults to `3000` |
-| `FRONTEND_URL` | Comma-separated allowed frontend origins |
-| `NODE_ENV` | `development`, `test`, or `production` |
-| `JWT_ACCESS_SECRET` | Secret used to sign short-lived access tokens |
-| `JWT_ACCESS_EXPIRES_IN` | Access-token lifetime; configured as `15m` by default |
-| `JWT_REFRESH_SECRET` | Separate secret used to sign refresh tokens |
-| `JWT_REFRESH_EXPIRES_IN` | Refresh-token lifetime; configured as `7d` by default |
-| `REFRESH_COOKIE_NAME` | HttpOnly refresh-cookie name |
-| `BCRYPT_SALT_ROUNDS` | Password hashing cost |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
-| `CLOUDINARY_FOLDER` | Cloudinary folder used by this application |
-| `SEED_ADMIN_EMAIL` | Seeded super-administrator email |
-| `SEED_ADMIN_PASSWORD` | Seeded super-administrator password |
-| `SEED_CATALOG_EMAIL` | Seeded limited catalog-user email |
-| `SEED_CATALOG_PASSWORD` | Seeded limited catalog-user password |
-| `CSRF_COOKIE_NAME` | Double-submit CSRF cookie name |
-| `CSRF_HEADER_NAME` | Header expected on refresh and logout requests |
+### 2. Backend Environment
 
-Generate long independent JWT secrets before deployment. Never commit `backend/.env`.
+Copy `backend/.env.example` to `backend/.env`.
 
-### Frontend
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public
 
-Copy `frontend/.env.example` to `frontend/.env` only when the defaults need to change.
+PORT=3000
+FRONTEND_URL=http://localhost:5173
+NODE_ENV=development
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_URL` | Backend base URL; defaults to `http://localhost:3000/api` |
-| `VITE_CSRF_COOKIE_NAME` | CSRF cookie read by the frontend |
+JWT_ACCESS_SECRET=replace_with_a_long_random_secret
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_SECRET=replace_with_a_different_long_random_secret
+JWT_REFRESH_EXPIRES_IN=7d
 
-Never commit `frontend/.env`.
+REFRESH_COOKIE_NAME=refresh_token
+CSRF_COOKIE_NAME=csrf_token
+CSRF_HEADER_NAME=x-csrf-token
+BCRYPT_SALT_ROUNDS=12
 
-## Empty-database setup
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+CLOUDINARY_FOLDER=trends-bird-admin/media
 
-### 1. Install backend dependencies
+SEED_ADMIN_EMAIL=admin@trendsbird.local
+SEED_ADMIN_PASSWORD=Admin@12345
+SEED_CATALOG_EMAIL=catalog@trendsbird.local
+SEED_CATALOG_PASSWORD=Catalog@12345
+```
+
+Never commit `.env` files.
+
+### 3. Install and Prepare Backend
 
 ```bash
 cd backend
@@ -90,104 +133,78 @@ cd backend
 npm install
 ```
 
-### 2. Configure the backend environment
-
-Create `backend/.env` from `backend/.env.example`, then create the PostgreSQL database referenced by `DATABASE_URL`.
-
-### 3. Generate Prisma Client
-
 ```bash
 npx prisma generate
 ```
-
-### 4. Apply committed migrations
-
-For a clean development database:
 
 ```bash
 npx prisma migrate deploy
 ```
 
-To create new migrations while developing:
-
-```bash
-npx prisma migrate dev
-```
-
-### 5. Seed required permissions, roles, and users
-
 ```bash
 npm run prisma:seed
 ```
 
-The seed is idempotent and creates every required permission, a super-administrator role, a limited catalog role, and one user for each role.
-
-Optional sample catalog data can be added with:
+Optional catalog sample data:
 
 ```bash
 npm run seed:catalog
 ```
 
-The optional catalog seed does not create fake media records because media must correspond to real Cloudinary assets.
-
-### 6. Start the backend
+Start the API:
 
 ```bash
 npm run start:dev
 ```
 
-The API is available at `http://localhost:3000/api`.
+Local API:
 
-### 7. Install frontend dependencies
+```text
+http://localhost:3000/api
+```
 
-Open a second terminal:
+### 4. Install and Run Frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
+```
+
+Copy `frontend/.env.example` to `frontend/.env`.
+
+```env
+VITE_API_URL=http://localhost:3000/api
+VITE_CSRF_COOKIE_NAME=csrf_token
 ```
 
 ```bash
 npm install
 ```
 
-### 8. Start the frontend
-
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open:
 
-## Seeded accounts
+```text
+http://localhost:5173
+```
 
-The values below are the defaults from `.env.example`. Change the environment variables to use different seed credentials.
+## Authentication and Access Control
 
-| Account | Email | Password | Access |
-| --- | --- | --- | --- |
-| Super administrator | `admin@trendsbird.local` | `Admin@12345` | All permissions |
-| Catalog manager | `catalog@trendsbird.local` | `Catalog@12345` | Dashboard and catalog modules only; no permission, role, or user administration |
+- Login returns a short-lived JWT access token.
+- The frontend stores the access token in `sessionStorage`.
+- The refresh token is stored in an HttpOnly cookie.
+- Only a refresh-token hash is stored in PostgreSQL.
+- Refresh rotates and revokes the previous token.
+- Refresh and logout use double-submit CSRF protection.
+- Logout revokes the refresh token on the backend.
+- Inactive users cannot log in, refresh, or continue using protected routes.
+- Current role and permission changes take effect on the next protected request.
 
-The login page does not prefill or display these credentials.
-
-## Authentication and token strategy
-
-- Login accepts email and password and returns a short-lived JWT access token.
-- The frontend stores the access token in `sessionStorage` and sends it using `Authorization: Bearer <token>`.
-- The long-lived refresh token is stored in an HttpOnly cookie and only its SHA-256 hash is stored in PostgreSQL.
-- Refresh rotates the refresh token atomically: the previous record is revoked and a replacement is created.
-- Refresh and logout use double-submit CSRF protection. A readable CSRF cookie must match the configured CSRF request header.
-- Logout revokes the refresh token in PostgreSQL before clearing the cookies.
-- The access-token payload contains the user ID, not a frozen permission list. The API loads the current user, active status, role, and permissions on every protected request. Role and permission changes therefore take effect on the next request.
-- Inactive users cannot log in, refresh a session, or continue using an access token.
-- Password hashes and refresh tokens are never returned by the API.
-
-In development, cookies use `SameSite=Lax` without the `Secure` flag. In production they use `SameSite=None` and `Secure`, so production must use HTTPS.
-
-## Access control
-
-Authentication is global and new routes are protected by default. Public routes opt out explicitly. A second global guard requires every non-public route to declare its permission; missing permission metadata is denied instead of silently allowing access.
-
-Permission names use the normalized `module:action` form, for example:
+Permissions use lowercase `module:action` names:
 
 ```text
 product:create
@@ -195,88 +212,45 @@ media:upload
 role:update
 ```
 
-`watch` controls whether a module appears in navigation. `read`, `create`, `update`, `delete`, `upload`, and `write` control the corresponding API operations. The interface hides or disables unavailable actions, but the backend remains the final authority.
+`watch` controls module visibility. Other actions control the corresponding API operations. The frontend improves usability, but the backend remains the final authority.
 
-Additional safeguards include:
+## Module Status
 
-- Users cannot change their own role or delete their own account.
-- Users cannot modify permissions belonging to their own role.
-- Changes that would leave no active user able to manage roles are rejected.
+| Module | Status |
+| --- | --- |
+| Authentication | Complete |
+| Permission | Complete |
+| Role | Complete |
+| User | Complete |
+| Media | Complete |
+| Category | Complete |
+| Brand | Complete |
+| Attribute | Complete |
+| Product and variants | Complete |
+| Permission-aware frontend | Complete |
+
+
+## Design Decisions
+
+- Users cannot change their own role or delete themselves.
 - Assigned roles cannot be deleted.
-- Inactive roles cannot be assigned to users.
+- Category deletion is refused when it would orphan children or products.
+- Brands, attributes, values, and media cannot be deleted while in use.
+- Product deletion removes variants and attachment records but preserves shared media assets.
+- Multi-table product writes use database transactions.
+- User deletion is a hard delete.
 
-## API response shapes
+## Known Notes
 
-Successful responses are produced centrally:
+- Cloudinary credentials are required for media operations.
+- Free serverless/database infrastructure may make the first request after inactivity slightly slower.
+- Tests cover core guards and basic application behavior, but not every catalog edge case.
+- Rate limiting, audit logging, Docker Compose, and refresh-token-family reuse detection are optional future enhancements.
 
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
 
-List endpoints include pagination metadata when applicable.
 
-Errors are also produced centrally:
 
-```json
-{
-  "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Request validation failed",
-    "fields": {
-      "variants.0.stock": ["stock must not be less than 0"]
-    }
-  }
-}
-```
-
-Expected bad input returns `400` or `422`, missing records return `404`, conflicts return `409`, missing or invalid authentication returns `401`, and insufficient permissions return `403`.
-
-## Module status
-
-| Module | Status | Highlights |
-| --- | --- | --- |
-| Authentication | Complete | Login, session, access token, rotating refresh cookie, CSRF, real logout, inactive-user rejection |
-| Permission | Complete | Grouped capabilities, standard/custom actions, search, pagination, normalized unique names |
-| Role | Complete | Create/update, permission grid, grant-all, individual grants/revocations, continuity guard |
-| User | Complete | Required role, search/filter/pagination, activate/deactivate, role changes, self-escalation protection |
-| Media | Complete | Single/multiple upload, content validation, thumbnails, metadata, search/filter/pagination, safe deletion |
-| Category | Complete | Unlimited nesting, tree endpoint, database-unique slug, cycle prevention, safe deletion |
-| Brand | Complete | CRUD, logo attachment, search/filter/pagination, deletion protection |
-| Attribute | Complete | All required types, independent value CRUD, colour/image references, usage protection |
-| Product | Complete | Simple/variable products, variants, categories, brand, product/variant/value media, thumbnail/gallery ordering, atomic writes |
-| Frontend | Complete | Permission-aware navigation/actions, session restoration, single-flight refresh, all required screens and states |
-
-## Important design decisions
-
-### User deletion
-
-User deletion is a hard delete. A user cannot delete their own account. Deletion is rejected when referential constraints would make it unsafe, and role-management continuity is checked transactionally.
-
-### Media deletion
-
-Deletion is refused while an asset is attached to a product, variant, attribute value, category, or brand. The Cloudinary asset and database record are removed together as safely as possible. If Cloudinary deletion fails after the database deletion, the service attempts to restore the database record.
-
-### Category deletion
-
-Deletion is refused when it would orphan child categories or product relationships.
-
-### Brand and attribute deletion
-
-A brand referenced by products cannot be deleted. Attributes and attribute values used by variants cannot be deleted.
-
-### Product deletion
-
-Product variants and attachment records are removed with the product, while shared media assets remain in the media library.
-
-### Product writes
-
-Creation and updates involving products, categories, media, variants, and variant values run in transactions so failed validation does not leave a partially built product.
-
-## Postman collection
+## Postman
 
 Import:
 
@@ -284,55 +258,62 @@ Import:
 postman/Trends_Bird_Admin_API.postman_collection.json
 ```
 
-Run the authentication folder first. Keep Postman cookies enabled so the HttpOnly refresh cookie is retained. The collection stores access and CSRF tokens in collection variables and uses `{{baseUrl}}`, which defaults to `http://localhost:3000/api`.
+Set the collection variable `baseUrl` to one of these:
 
-Media upload requests require selecting local files manually after import.
+```text
+Local:      http://localhost:3000/api
+Production: https://trends-bird-api-silk.vercel.app/api
+```
 
-## Testing and quality checks
+Run authentication first and keep Postman cookies enabled. Media upload requests require selecting local files manually.
 
-Backend:
+## Useful Commands
+
+Backend build:
 
 ```bash
 npm run build
 ```
+
+Backend tests:
 
 ```bash
 npm test -- --runInBand
 ```
 
+Backend end-to-end tests:
+
 ```bash
 npm run test:e2e -- --runInBand
 ```
 
-Frontend:
+Frontend type check:
 
 ```bash
 npm run typecheck
 ```
 
+Frontend build:
+
 ```bash
 npm run build
 ```
 
-## Known issues and non-required enhancements
+## Design Decisions
 
-- Cloudinary credentials are required for real media operations.
-- Automated tests cover core guards and basic application behavior, but they are not a complete end-to-end suite for every catalog edge case.
-- Refresh-token family reuse detection, login rate limiting, an audit log, and Docker Compose are not implemented. These are optional enhancements rather than required assignment functionality.
-- A deployed frontend, backend, and PostgreSQL instance must still be configured separately for the submission live link.
+- Users cannot change their own role or delete themselves.
+- Assigned roles cannot be deleted.
+- Category deletion is refused when it would orphan children or products.
+- Brands, attributes, values, and media cannot be deleted while in use.
+- Product deletion removes variants and attachment records but preserves shared media assets.
+- Multi-table product writes use database transactions.
+- User deletion is a hard delete.
 
-## Production checklist
+## Known Notes
 
-- Use long, independent JWT secrets.
-- Use HTTPS for both frontend and backend.
-- Set `NODE_ENV=production`.
-- Set `FRONTEND_URL` to the exact deployed frontend origin.
-- Set `VITE_API_URL` to the deployed API URL before building the frontend.
-- Use a production PostgreSQL database and run `npm run prisma:migrate`.
-- Configure Cloudinary credentials.
-- Change the seeded passwords or set deployment-specific seed values.
-- Do not commit `.env` files.
+- Cloudinary credentials are required for media operations.
+- Free serverless/database infrastructure may make the first request after inactivity slightly slower.
+- Tests cover core guards and basic application behavior, but not every catalog edge case.
+- Rate limiting, audit logging, Docker Compose, and refresh-token-family reuse detection are optional future enhancements.
 
-## License
 
-This project was created for the Trends Bird Backend Developer Intern assignment.
