@@ -144,8 +144,7 @@ export class AuthController {
 
   private getRefreshTokenFromCookie(request: Request): string | undefined {
     const cookies = request.cookies as
-      | Record<string, string | undefined>
-      | undefined;
+      Record<string, string | undefined> | undefined;
 
     return cookies?.[this.getRefreshCookieName()];
   }

@@ -36,11 +36,12 @@ export class CsrfGuard implements CanActivate {
       this.configService.get<string>('CSRF_HEADER_NAME') ?? 'x-csrf-token';
 
     const cookies = request.cookies as
-      | Record<string, string | undefined>
-      | undefined;
+      Record<string, string | undefined> | undefined;
     const cookieToken = cookies?.[cookieName];
     const headerValue = request.headers[headerName.toLowerCase()];
-    const headerToken = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+    const headerToken = Array.isArray(headerValue)
+      ? headerValue[0]
+      : headerValue;
 
     if (
       !cookieToken ||
@@ -63,8 +64,7 @@ export class CsrfGuard implements CanActivate {
     }
 
     const allowedOrigins = (
-      this.configService.get<string>('FRONTEND_URL') ??
-      'http://localhost:5173'
+      this.configService.get<string>('FRONTEND_URL') ?? 'http://localhost:5173'
     )
       .split(',')
       .map((value) => value.trim())

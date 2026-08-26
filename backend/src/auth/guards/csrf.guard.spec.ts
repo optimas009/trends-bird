@@ -16,14 +16,10 @@ function createContext(input: RequestInput = {}): ExecutionContext {
     getClass: () => class TestController {},
     switchToHttp: () => ({
       getRequest: () => ({
-        cookies: input.cookieToken
-          ? { csrf_token: input.cookieToken }
-          : {},
+        cookies: input.cookieToken ? { csrf_token: input.cookieToken } : {},
         headers: {
           ...(input.origin ? { origin: input.origin } : {}),
-          ...(input.headerToken
-            ? { 'x-csrf-token': input.headerToken }
-            : {}),
+          ...(input.headerToken ? { 'x-csrf-token': input.headerToken } : {}),
         },
       }),
       getResponse: () => ({}),

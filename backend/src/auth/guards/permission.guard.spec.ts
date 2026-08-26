@@ -35,17 +35,15 @@ describe('PermissionGuard', () => {
   it('allows an explicitly authenticated-only route', () => {
     const guard = createGuard({ [AUTHENTICATED_ONLY_KEY]: true });
 
-    expect(
-      guard.canActivate(createContext({ permissions: [] })),
-    ).toBe(true);
+    expect(guard.canActivate(createContext({ permissions: [] }))).toBe(true);
   });
 
   it('fails closed when a protected route has no permission declaration', () => {
     const guard = createGuard({});
 
-    expect(() =>
-      guard.canActivate(createContext({ permissions: [] })),
-    ).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(createContext({ permissions: [] }))).toThrow(
+      ForbiddenException,
+    );
   });
 
   it('allows a user holding every declared permission', () => {

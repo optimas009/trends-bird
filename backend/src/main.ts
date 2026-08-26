@@ -39,9 +39,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
   app.use(cookieParser());
 
-  const allowedOrigins = (
-    process.env.FRONTEND_URL ?? 'http://localhost:5173'
-  )
+  const allowedOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
