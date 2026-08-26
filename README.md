@@ -16,12 +16,12 @@
 | API base | https://trends-bird-api-silk.vercel.app/api |
 | Repository | https://github.com/optimas009/trends-bird |
 
-**Test accounts** (also created by the seed script):
+**Test accounts**:
 
 | Account | Email | Password | Access |
 | --- | --- | --- | --- |
-| Super Administrator | `admin@trendsbird.local` | `Admin@12345` | Every permission |
-| Catalog Manager | `catalog@trendsbird.local` | `Catalog@12345` | Dashboard + catalog modules only. No permission, role, or user access — use this account to verify `403` responses |
+| Demo Admin | `tahmid19@gmail.com` | `admin1234` | Partial permission |
+
 
 ## Module status
 
